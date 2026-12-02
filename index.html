@@ -39,6 +39,18 @@ h1{font:600 20px/1.1 Cinzel,serif;letter-spacing:.04em;margin:0}
 .badge{font-size:13px;font-weight:600;border-radius:999px;padding:5px 11px;white-space:nowrap;background:var(--tint);color:var(--soft)}
 .badge.ok{color:var(--blue)}.badge.bad{background:var(--red);color:#fff}
 .lbl{font-size:12px;font-weight:600;color:var(--soft);margin:16px 0 8px;letter-spacing:.02em}
+.info{margin:0 0 4px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.info summary{list-style:none;cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 15px Inter}
+.info summary::-webkit-details-marker{display:none}
+.info summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);margin:-4px 4px 0 auto;transition:transform .2s;flex:none}
+.info[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.info summary b{font-weight:600;white-space:nowrap;flex:none}
+.info summary span{margin-left:auto;text-align:right;font:400 13px Inter;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 0 14px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--soft)}
+.f.full{grid-column:1/-1}
+.f input{border:1.5px solid var(--line);border-radius:10px;padding:0 12px;min-height:46px;font:500 16px Inter;color:var(--ink);background:var(--card);width:100%;-webkit-appearance:none;appearance:none}
+.f input:focus{border-color:var(--blue);outline:0}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cat{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;border-radius:12px;padding:8px 12px;min-height:58px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;text-align:left}
 .cat span:empty{display:none}
@@ -91,7 +103,8 @@ background:radial-gradient(circle at 34% 28%,var(--hi),var(--m) 55%,var(--lo));b
 .foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
 .ghost{border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter;border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
 .ghost.warn{border-color:var(--red);color:var(--red)}
-html{background:var(--bg2)}.money input:focus-visible{outline:0}
+html{background:var(--bg2);touch-action:manipulation}
+button,.tile,.cat{touch-action:manipulation;-webkit-user-select:none;user-select:none}.money input:focus-visible{outline:0}
 button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .right{display:grid;gap:10px}
 .hint{color:#cfd8ee;font-size:13px;margin:0}
@@ -106,7 +119,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .paper .tick{position:absolute;width:0;height:15px;border-left:1.3px solid #444}
 .paper .rule{position:absolute;height:0;border-top:1.2px solid #444}
 .paper input{position:absolute;height:22px;border:0;border-bottom:1px solid #444;background:transparent;font-family:Kalam,cursive;font-size:16px;color:#1d3a8a;padding:0 4px}
-.paper input.nm{font-size:15px}
+.paper input.nm{font-family:"Century Schoolbook",Tinos,"Times New Roman",serif;font-size:15.5px;color:#2a2a2a;padding:0}
+.paper input.nm:not(:placeholder-shown){border-bottom-color:transparent}
+.bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.exp{border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font:600 15px Inter;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+.exp:disabled{opacity:.5}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff!important}body *{visibility:hidden}.pbox,.pbox *{visibility:visible}
+.pbox{position:fixed;left:0;top:0;width:8.5in!important;height:11in;aspect-ratio:auto;box-shadow:none;border-radius:0}.paper{transform:scale(.96)!important}.toast{display:none!important}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,160%);visibility:hidden;background:#18202f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .25s,visibility .25s;z-index:5;max-width:calc(100vw - 24px);font-size:15px}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast button{border:0;background:transparent;color:#fff;font:600 15px Inter;text-decoration:underline;min-height:40px;padding:0 10px;cursor:pointer}
@@ -118,6 +138,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <main class="wrap">
   <section class="card panel" aria-label="Count money">
     <div class="top"><h1>Offering Count</h1><span class="badge" id="bal">Nothing counted yet</span></div>
+
+    <details class="info" id="info">
+      <summary><b>Sheet details</b><span id="infoSum"></span></summary>
+      <div class="fields">
+        <label class="f full">Date<input type="date" id="f-date"></label>
+        <label class="f full">Elder<input id="f-elder" autocomplete="name" placeholder="Name"></label>
+        <label class="f full">Helper<input id="f-helper" autocomplete="name" placeholder="Name"></label>
+        <label class="f">Attendance<input id="f-att" inputmode="numeric" placeholder="0"></label>
+        <label class="f">Communion<input id="f-comm" inputmode="numeric" placeholder="0"></label>
+      </div>
+    </details>
 
     <div class="lbl">1 · Choose where it goes</div>
     <div class="cats" id="cats" role="group" aria-label="Category"></div>
@@ -144,6 +175,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
   </section>
 
   <section class="right" aria-label="Balance sheet">
+    <div class="bar"><button class="exp" id="share">Share image</button><button class="exp" id="print">Print / PDF</button></div>
     <div class="pbox" id="pbox"><div class="paper" id="paper"></div></div>
     <p class="hint">The sheet fills in as you count. Pinch to zoom on a phone. Your count is saved in this browser.</p>
   </section>
@@ -153,8 +185,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <script>
 {
 const CASH=[100,200,500,1000,2000,5000,10000], COIN=[1,5,10,25,50,100];
-const CATS=[["loose","Loose Offering"],["env","Envelopes"],["ssp","Sun. School Plate"],["ssm","Sun. School Mission"],["ben","Benevolence"],["l6",""],["l7",""],["l8",""]];
-const SLOTS=["l6","l7","l8"];
+const SLOTS=["k1","k2","k3","k4","k5","k6","k7","k8"];
+const DEFAULT_NAMES={k1:"Loose Offering",k2:"Envelopes",k3:"Sun. School Plate"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=c=>(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -162,38 +194,53 @@ const money=c=>"$"+fmt(c);
 const short=d=>d>=100?"$"+d/100:d+"¢";
 const kind=e=>e.type==="check"?"check "+money(e.amount):e.type==="cash"?"$"+e.amount/100+" bill":short(e.amount)+" coin";
 
-let S={entries:[],names:{l6:"",l7:"",l8:""},head:{},cat:"loose"};
-try{const s=JSON.parse(localStorage.getItem("bethany-count-v2")||"null");if(s&&Array.isArray(s.entries))S=Object.assign(S,s)}catch(e){}
-const save=()=>{try{localStorage.setItem("bethany-count-v2",JSON.stringify(S))}catch(e){}};
-const catName=k=>{const c=CATS.find(x=>x[0]===k);if(!c)return k;if(c[1])return c[1];const n=(S.names[k]||"").trim();return n||"Line "+k.slice(1)};
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let S={entries:[],names:Object.assign({},DEFAULT_NAMES),head:{},cat:"k1"};
+try{
+  const s=JSON.parse(localStorage.getItem("bethany-count-v3")||"null");
+  if(s&&Array.isArray(s.entries))S=Object.assign(S,s);
+  else{ // bring over a count saved by the earlier version
+    const o=JSON.parse(localStorage.getItem("bethany-count-v2")||"null");
+    if(o&&Array.isArray(o.entries)){
+      const map={loose:"k1",env:"k2",ssp:"k3",ssm:"k4",ben:"k5",l6:"k6",l7:"k7",l8:"k8"};
+      const old={k4:"Sun. School Mission",k5:"Benevolence"};
+      S.entries=o.entries.filter(e=>map[e.cat]).map(e=>Object.assign({},e,{cat:map[e.cat]}));
+      ["k4","k5"].forEach(k=>{if(S.entries.some(e=>e.cat===k))S.names[k]=old[k]});
+      ["l6","l7","l8"].forEach(k=>{if(o.names&&o.names[k])S.names[map[k]]=o.names[k]});
+      S.head=o.head||{};
+    }
+  }
+}catch(e){}
+const save=()=>{try{localStorage.setItem("bethany-count-v3",JSON.stringify(S))}catch(e){}};
+const catName=k=>(S.names[k]||"").trim()||"Line "+k.slice(1);
 const used=k=>(S.names[k]||"").trim()!==""||S.entries.some(e=>e.cat===k);
-let editing=null; // null, "new", or a slot key being renamed
-const add=(type,amount)=>{S.entries.push({id:uid(),cat:S.cat,type,amount});save();render()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let editing=null; // null, "new", or the line being renamed
+const add=(type,amount)=>{if(!S.cat){toast("Add a box in step 1 first",false);return false}S.entries.push({id:uid(),cat:S.cat,type,amount});save();render();return true};
 
 /* money tiles */
 const tiles=(id,type,list)=>{$(id).innerHTML=list.map(d=>`<div class="cell"><button class="tile" data-t="${type}" data-d="${d}" aria-label="Add one ${esc(short(d))} ${type==="cash"?"bill":"coin"}">${type==="cash"?"<sup>$</sup>"+d/100:short(d)}<span class="cnt" id="c-${type}-${d}"></span></button><button class="minus" id="m-${type}-${d}" data-t="${type}" data-d="${d}" aria-label="Remove one ${esc(short(d))}">− 1</button></div>`).join("")};
 tiles("bills","cash",CASH);tiles("coins","coin",COIN);
 document.querySelectorAll("#bills,#coins").forEach(g=>g.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const t=b.dataset.t,d=+b.dataset.d;
-  if(b.classList.contains("tile")){add(t,d);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+  if(b.classList.contains("tile")){if(add(t,d)){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
   else{for(let i=S.entries.length-1;i>=0;i--){const x=S.entries[i];if(x.cat===S.cat&&x.type===t&&x.amount===d){remove(i);break}}}
 }));
 $("chkf").addEventListener("submit",e=>{e.preventDefault();
   const v=$("chk").value.replace(/[$,\s]/g,""),n=Math.round(parseFloat(v)*100);
   if(!/^\d*\.?\d{0,2}$/.test(v)||!(n>0)||n>99999999){$("chk").select();toast("Enter a check amount like 262 or 40.50",false);return}
-  add("check",n);$("chk").value="";$("chk").focus()});
+  if(add("check",n)){$("chk").value="";$("chk").focus()}});
 $("chks").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=S.entries.findIndex(x=>x.id===b.dataset.id);if(i>=0)remove(i)});
 
+/* step 1: the eight lines */
 function drawCats(){
-  const keys=CATS.map(c=>c[0]).filter(k=>!SLOTS.includes(k)||(used(k)&&editing!==k));
-  let h=keys.map(k=>{const v=S.entries.filter(e=>e.cat===k).reduce((a,e)=>a+e.amount,0);
+  let h=SLOTS.filter(k=>used(k)&&editing!==k).map(k=>{const v=S.entries.filter(e=>e.cat===k).reduce((a,e)=>a+e.amount,0);
     return `<button class="cat" data-k="${k}" aria-pressed="${S.cat===k}"><b>${esc(catName(k))}</b><span>${v?money(v):""}</span></button>`}).join("");
-  if(editing)h+=`<form class="newc" id="newc"><input id="newn" maxlength="28" placeholder="Name, e.g. Building Fund" value="${editing==="new"?"":esc(S.names[editing]||"")}" aria-label="Box name"><button class="go" type="submit">Save</button><button class="ghost" type="button" id="cancel">Cancel</button></form>`;
-  else if(SLOTS.some(k=>!used(k)))h+=`<button class="cat addc" id="addc">+ Add custom box</button>`;
+  if(editing)h+=`<form class="newc" id="newc"><input id="newn" maxlength="28" placeholder="Name, e.g. Benevolence" value="${editing==="new"?"":esc(S.names[editing]||"")}" aria-label="Box name"><button class="go" type="submit">Save</button><button class="ghost" type="button" id="cancel">Cancel</button></form>`;
+  else if(SLOTS.some(k=>!used(k)))h+=`<button class="cat addc" id="addc">+ Add a box</button>`;
   $("cats").innerHTML=h;
   if(editing){const i=$("newn");i.focus();i.select()}
 }
+const setName=(k,n)=>{S.names[k]=n;const inp=document.querySelector(`.paper input[data-h="${k}"]`);if(inp)inp.value=n};
 $("cats").addEventListener("click",e=>{
   if(e.target.id==="addc"){editing="new";drawCats();return}
   if(e.target.id==="cancel"){editing=null;drawCats();return}
@@ -201,30 +248,28 @@ $("cats").addEventListener("click",e=>{
 $("cats").addEventListener("submit",e=>{e.preventDefault();
   const n=$("newn").value.trim();if(!n){$("newn").focus();return}
   const k=editing==="new"?SLOTS.find(x=>!used(x)):editing;editing=null;if(!k){drawCats();return}
-  S.names[k]=n;const inp=document.querySelector(`.paper input[data-h="${k}"]`);if(inp)inp.value=n;
-  S.cat=k;save();render()});
-$("ren").addEventListener("click",()=>{if(SLOTS.includes(S.cat)){editing=S.cat;drawCats()}});
-$("del").addEventListener("click",()=>{const k=S.cat;if(!SLOTS.includes(k))return;
+  setName(k,n);S.cat=k;save();render()});
+$("ren").addEventListener("click",()=>{if(S.cat){editing=S.cat;drawCats()}});
+$("del").addEventListener("click",()=>{const k=S.cat;if(!k)return;
   if(S.entries.some(e=>e.cat===k)){toast("Remove its money first, then the box",false);return}
-  S.names[k]="";const inp=document.querySelector(`.paper input[data-h="${k}"]`);if(inp)inp.value="";
-  S.cat="loose";save();render()});
+  setName(k,"");S.cat=null;save();render()});
 
-/* the printed sheet, laid out in 850x1100 page units */
-const P=[];
-const T=(x,y,s,c="")=>P.push(`<div class="t ${c}" style="left:${x}px;top:${y-10}px">${s}</div>`);
-const L=(x1,x2,y,id)=>P.push(`<div class="ln" style="left:${x1}px;top:${y-12}px;width:${x2-x1}px"${id?` id="${id}"`:""}></div>`);
+/* the printed sheet, laid out once in 850x1100 page units and drawn to both the page and the export */
+const O=[];
+const T=(x,y,s,c="")=>O.push({k:"t",x,y,s,c});
+const L=(x1,x2,y,id)=>O.push({k:"ln",x1,x2,y,id});
 const D=(x,x1,x2,y,id)=>{T(x,y,"$");L(x1,x2,y,id)};
-const NA=(x1,m,x2,y,idn,ida)=>{L(x1,m,y,idn);L(m,x2,y,ida);P.push(`<div class="tick" style="left:${m}px;top:${y-6}px"></div>`)};
-const RULE=(x1,x2,y)=>P.push(`<div class="rule" style="left:${x1}px;top:${y}px;width:${x2-x1}px"></div>`);
-const IN=(x,y,w,key,cls="")=>P.push(`<input class="${cls}" data-h="${key}" style="left:${x}px;top:${y-13}px;width:${w}px" value="${esc((/^l[678]$/.test(key)?S.names[key]:S.head[key])||"")}" aria-label="${key}">`);
+const NA=(x1,m,x2,y,idn,ida)=>{L(x1,m,y,idn);L(m,x2,y,ida);O.push({k:"tick",x:m,y})};
+const RULE=(x1,x2,y)=>O.push({k:"rule",x1,x2,y});
+const IN=(x,y,w,key,cls="")=>O.push({k:"in",x,y,w,key,c:cls});
 T(58,120,"Balance Sheet","h");
 T(58,145,"Date:","h");IN(126,145,26,"dm");T(153,145,"/","h");IN(160,145,26,"dd");T(187,145,"/","h");IN(194,145,26,"dy");
 T(58,165,"Elder:","h");IN(132,165,225,"elder");T(58,185,"Helper:","h");IN(144,185,213,"helper");
 T(538,108,"Attendance:","h");IN(672,108,86,"att");T(538,146,"Communion:","h");IN(666,146,92,"comm");
 RULE(55,782,214);
 const ys=[247,265,283,301,320,338,356,374];
-CATS.slice(0,8).forEach(([k,n],i)=>{T(85,ys[i],`${i+1}. `+(n||""));if(!n)IN(101,ys[i],150,k,"nm");D(307,316,422,ys[i],"t-"+k)});
-T(100,413,"Total ------------------------&gt;","b");T(108,431,"(Checking Account)");D(307,316,421,413,"t-total");
+SLOTS.forEach((k,i)=>{T(85,ys[i],`${i+1}.`);IN(101,ys[i],150,k,"nm");D(307,316,422,ys[i],"t-"+k)});
+T(100,413,"Total ------------------------>","b");T(108,431,"(Checking Account)");D(307,316,421,413,"t-total");
 T(444,405,"Checking Account Deposit");D(616,624,754,405,"t-chk");
 T(444,423,"Memorial Account Deposit");D(616,624,750,423,"t-mem");
 T(490,459,"Grand Total:","b");D(620,630,754,459,"t-gt");
@@ -232,26 +277,84 @@ RULE(45,785,484);
 T(45,505,"For Deposit","h big1");T(255,518,"Number | Amount");
 T(96,541,"Checks");NA(254,313,370,541,"b-chk-n","b-chk-a");D(584,594,699,531,"b-chk-r");
 T(94,577,"Currency");
-CASH.forEach((d,i)=>{const y=594+i*18;T(d>=10000?142:d>=1000?146:148,y,"$"+(d>=1000?"":"&nbsp;")+fmt(d));NA(250,311,367,y,`b-cash-${d}-n`,`b-cash-${d}-a`)});
+CASH.forEach((d,i)=>{const y=594+i*18;T(d>=10000?142:d>=1000?146:148,y,"$"+(d>=1000?"":" ")+fmt(d));NA(250,311,367,y,`b-cash-${d}-n`,`b-cash-${d}-a`)});
 T(196,741,"Total");D(298,309,387,741,"b-cash-t");D(580,591,696,741,"b-cash-r");
 T(86,783,"Coin");
-COIN.forEach((d,i)=>{const y=801+i*18;T(140,y,"$&nbsp;"+fmt(d));NA(243,304,361,y,`b-coin-${d}-n`,`b-coin-${d}-a`)});
+COIN.forEach((d,i)=>{const y=801+i*18;T(140,y,"$ "+fmt(d));NA(243,304,361,y,`b-coin-${d}-n`,`b-coin-${d}-a`)});
 T(190,925,"Total");D(292,304,384,925,"b-coin-t");D(580,590,695,925,"b-coin-r");
-T(433,958,"Grand Total --------&gt;","b");D(578,589,694,958,"b-gt");
-$("paper").innerHTML=P.join("");
+T(433,958,"Grand Total -------->","b");D(578,589,694,958,"b-gt");
+const val=key=>(S.names[key]!==undefined&&SLOTS.includes(key)?S.names[key]:S.head[key])||"";
+$("paper").innerHTML=O.map(o=>
+  o.k==="t"?`<div class="t ${o.c}" style="left:${o.x}px;top:${o.y-10}px">${esc(o.s)}</div>`:
+  o.k==="ln"?`<div class="ln" style="left:${o.x1}px;top:${o.y-12}px;width:${o.x2-o.x1}px" id="${o.id}"></div>`:
+  o.k==="tick"?`<div class="tick" style="left:${o.x}px;top:${o.y-6}px"></div>`:
+  o.k==="rule"?`<div class="rule" style="left:${o.x1}px;top:${o.y}px;width:${o.x2-o.x1}px"></div>`:
+  `<input class="${o.c}" data-h="${o.key}" style="left:${o.x}px;top:${o.y-(o.c?11:13)}px;width:${o.w}px" value="${esc(val(o.key))}" placeholder=" " aria-label="${o.c?"Line "+o.key.slice(1)+" name":o.key}">`).join("");
 $("paper").addEventListener("input",e=>{const k=e.target.dataset.h;if(!k)return;
-  if(/^l[678]$/.test(k)){S.names[k]=e.target.value;if(!used(S.cat)&&SLOTS.includes(S.cat))S.cat="loose";render()}else S.head[k]=e.target.value;save()});
+  if(SLOTS.includes(k)){S.names[k]=e.target.value;if(S.cat&&!used(S.cat))S.cat=null;render()}else{S.head[k]=e.target.value;fillInfo()}save()});
 const fit=()=>{$("paper").style.transform=`scale(${$("pbox").clientWidth/850})`};
 const ro=new ResizeObserver(fit);ro.observe($("pbox"));
+
+/* export: draw the same layout onto a full-size image */
+async function sheetImage(){
+  try{await document.fonts.ready}catch(e){}
+  const K=3,c=document.createElement("canvas");c.width=850*K;c.height=1100*K;
+  const g=c.getContext("2d");g.scale(K,K);g.fillStyle="#fff";g.fillRect(0,0,850,1100);
+  const serif='"Century Schoolbook", Tinos, "Times New Roman", serif',pen='Kalam, "Bradley Hand", cursive';
+  g.strokeStyle="#444";g.textBaseline="middle";
+  const line=(x1,y1,x2,y2,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  for(const o of O){
+    if(o.k==="t"){
+      if(o.c.includes("h")){g.font=`${o.c.includes("big1")?19:16}px Copperplate, "Copperplate Gothic Light", Cinzel, serif`;g.fillStyle="#3a3a3a";
+        if("fontVariantCaps" in g)g.fontVariantCaps="small-caps";if("letterSpacing" in g)g.letterSpacing="1px"}
+      else{g.font=`${o.c.includes("b")?"bold ":""}15.5px ${serif}`;g.fillStyle="#2a2a2a";if("fontVariantCaps" in g)g.fontVariantCaps="normal";if("letterSpacing" in g)g.letterSpacing="0px"}
+      g.fillText(o.s,o.x,o.y);
+    }else if(o.k==="ln"){line(o.x1,o.y+8,o.x2,o.y+8,1);const v=$(o.id).textContent;if(v){g.font=`16px ${pen}`;g.fillStyle="#1d3a8a";if("letterSpacing" in g)g.letterSpacing="0px";g.fillText(v,o.x1+5,o.y-1)}}
+    else if(o.k==="tick")line(o.x,o.y-6,o.x,o.y+9,1.3);
+    else if(o.k==="rule")line(o.x1,o.y,o.x2,o.y,1.2);
+    else{const v=val(o.key);if(!o.c||!v.trim())line(o.x,o.y+9,o.x+o.w,o.y+9,1);
+      if(v){g.font=o.c?`15.5px ${serif}`:`16px ${pen}`;g.fillStyle=o.c?"#2a2a2a":"#1d3a8a";if("fontVariantCaps" in g)g.fontVariantCaps="normal";if("letterSpacing" in g)g.letterSpacing="0px";g.fillText(v,o.x+(o.c?0:4),o.y-1)}}
+  }
+  return new Promise(r=>c.toBlob(r,"image/png"));
+}
+const fileName=()=>{const h=S.head,d=[h.dm,h.dd,h.dy].every(x=>(x||"").trim())?[h.dm,h.dd,h.dy].map(x=>x.trim()).join("-"):new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"2-digit"}).replace(/\//g,"-");return "Offering Count "+d.replace(/[^\w-]/g,"")+".png"};
+$("share").addEventListener("click",async()=>{
+  const btn=$("share");btn.disabled=true;
+  try{
+    const blob=await sheetImage(),f=new File([blob],fileName(),{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Offering Count"})}catch(e){if(e.name!=="AbortError")throw e}}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Saved "+f.name,false)}
+  }catch(e){toast("Couldn't export here. Try Print / PDF.",false)}
+  btn.disabled=false;
+});
+$("print").addEventListener("click",()=>{try{window.print()}catch(e){toast("Printing isn't available here",false)}});
+
+/* sheet details (top of the form) */
+const HF={elder:"f-elder",helper:"f-helper",att:"f-att",comm:"f-comm"};
+const setHead=(k,v)=>{S.head[k]=v;const i=document.querySelector(`.paper input[data-h="${k}"]`);if(i)i.value=v};
+function fillInfo(){
+  const h=S.head;for(const k in HF)if(document.activeElement!==$(HF[k]))$(HF[k]).value=h[k]||"";
+  const m=+h.dm,d=+h.dd,y=+h.dy;
+  if(document.activeElement!==$("f-date"))$("f-date").value=m&&d&&(h.dy||"").trim()?`${y<100?2000+y:y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`:"";
+  const parts=[[h.dm,h.dd,h.dy].every(x=>(x||"").trim())?`${h.dm}/${h.dd}/${h.dy}`:"",(h.elder||"").trim()];
+  $("infoSum").textContent=parts.filter(Boolean).join(" · ")||"Date, elder, helper, attendance";
+}
+$("f-date").addEventListener("input",e=>{const v=e.target.value;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const[y,m,d]=v.split("-");setHead("dm",String(+m));setHead("dd",String(+d));setHead("dy",y.slice(2))}
+  else if(!v)["dm","dd","dy"].forEach(k=>setHead(k,""));
+  save();fillInfo()});
+for(const k in HF)$(HF[k]).addEventListener("input",e=>{setHead(k,e.target.value);save();fillInfo()});
+fillInfo();
 
 /* render */
 const put=(id,v,isN)=>{$(id).textContent=v?(isN?String(v):fmt(v)):""};
 function render(){
+  if(S.cat&&!used(S.cat))S.cat=null;
+  if(!S.cat)S.cat=SLOTS.find(used)||null;
   const E=S.entries,sum=f=>E.filter(f).reduce((a,e)=>a+e.amount,0);
   let checking=0;
-  CATS.slice(0,8).forEach(([k])=>{const v=sum(e=>e.cat===k);checking+=v;put("t-"+k,v)});
-  const mem=sum(e=>e.cat==="mem");
-  put("t-total",checking);put("t-chk",mem?checking:0);put("t-mem",mem);put("t-gt",checking+mem);
+  SLOTS.forEach(k=>{const v=sum(e=>e.cat===k);checking+=v;put("t-"+k,v)});
+  put("t-total",checking);put("t-chk",0);put("t-mem",0);put("t-gt",checking);
   const chk=E.filter(e=>e.type==="check"),chkA=chk.reduce((a,e)=>a+e.amount,0);
   put("b-chk-n",chk.length,1);put("b-chk-a",chkA);put("b-chk-r",chkA);
   const tot={cash:0,coin:0};
@@ -260,14 +363,14 @@ function render(){
     const here=E.filter(e=>e.cat===S.cat&&e.type===t&&e.amount===d).length;
     $(`c-${t}-${d}`).textContent=here?"×"+here:"";$(`m-${t}-${d}`).classList.toggle("on",here>0)}));
   ["cash","coin"].forEach(t=>{put(`b-${t}-t`,tot[t]);put(`b-${t}-r`,tot[t])});
-  const topG=checking+mem,botG=chkA+tot.cash+tot.coin;put("b-gt",botG);
+  const botG=chkA+tot.cash+tot.coin;put("b-gt",botG);
   const b=$("bal");
   if(!E.length){b.className="badge";b.textContent="Nothing counted yet"}
-  else if(topG===botG){b.className="badge ok";b.textContent="✓ Balanced · "+money(topG)}
-  else{b.className="badge bad";b.textContent="Off by "+money(Math.abs(topG-botG))}
-  if(!CATS.some(c=>c[0]===S.cat)||(SLOTS.includes(S.cat)&&!used(S.cat)))S.cat="loose";
-  drawCats();$("acts").hidden=!SLOTS.includes(S.cat);
-  $("curN").textContent=catName(S.cat);$("curV").textContent=money(sum(e=>e.cat===S.cat));
+  else if(checking===botG){b.className="badge ok";b.textContent="✓ Balanced · "+money(checking)}
+  else{b.className="badge bad";b.textContent="Off by "+money(Math.abs(checking-botG))}
+  drawCats();$("acts").hidden=!S.cat;
+  $("curN").textContent=S.cat?catName(S.cat):"Add a box above to start";
+  $("curV").textContent=money(S.cat?sum(e=>e.cat===S.cat):0);
   $("chks").innerHTML=E.filter(e=>e.cat===S.cat&&e.type==="check").map(e=>`<span class="tag">${money(e.amount)}<button data-id="${esc(e.id)}" aria-label="Remove check ${money(e.amount)}">×</button></span>`).join("");
 }
 let last=null,tt;
@@ -283,8 +386,9 @@ $("clear").addEventListener("click",()=>{
 });
 $("sample").addEventListener("click",()=>{
   let n=0;const e=(cat,type,d)=>({id:"s"+(n++),cat,type,amount:d*100});
-  S.entries=[e("loose","cash",5),e("loose","cash",20),e("loose","cash",50),e("loose","check",60),e("loose","check",120),e("loose","check",600),
-    ...[40,40,50,160,200,200,262,500].map(a=>e("env","check",a))];S.cat="loose";save();render();
+  ["k1","k2"].forEach(k=>{if(!(S.names[k]||"").trim())setName(k,DEFAULT_NAMES[k])});
+  S.entries=[e("k1","cash",5),e("k1","cash",20),e("k1","cash",50),e("k1","check",60),e("k1","check",120),e("k1","check",600),
+    ...[40,40,50,160,200,200,262,500].map(a=>e("k2","check",a))];S.cat="k1";save();render();
 });
 render();
 }
