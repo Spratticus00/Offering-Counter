@@ -1,5 +1,5 @@
 // Keeps Offering Count working with weak or no signal: uses the network when it can, the saved copy when it can't.
-const CACHE = "offering-count-v3";
+const CACHE = "offering-count-v4";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "favicon.png"])));
   self.skipWaiting();

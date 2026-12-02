@@ -123,7 +123,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .paper input.nm:not(:placeholder-shown){border-bottom-color:transparent}
 .bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .exp{border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font:600 15px Inter;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
-.exp:disabled{opacity:.5}
+.exp{display:inline-flex;align-items:center;gap:8px}.exp:disabled{opacity:.5}
 @page{size:letter;margin:0}
 @media print{html,body{background:#fff!important}body *{visibility:hidden}.pbox,.pbox *{visibility:visible}
 .pbox{position:fixed;left:0;top:0;width:8.5in!important;height:11in;aspect-ratio:auto;box-shadow:none;border-radius:0}.paper{transform:scale(.96)!important}.toast{display:none!important}}
@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
   </section>
 
   <section class="right" aria-label="Balance sheet">
-    <div class="bar"><button class="exp" id="share">Share image</button><button class="exp" id="print">Print / PDF</button></div>
+    <div class="bar"><button class="exp" id="share"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button></div>
     <div class="pbox" id="pbox"><div class="paper" id="paper"></div></div>
     <p class="hint">The sheet fills in as you count. Pinch to zoom on a phone. Your count is saved in this browser.</p>
   </section>
@@ -324,10 +324,9 @@ $("share").addEventListener("click",async()=>{
     const blob=await sheetImage(),f=new File([blob],fileName(),{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Offering Count"})}catch(e){if(e.name!=="AbortError")throw e}}
     else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Saved "+f.name,false)}
-  }catch(e){toast("Couldn't export here. Try Print / PDF.",false)}
+  }catch(e){toast("Couldn't share from here",false)}
   btn.disabled=false;
 });
-$("print").addEventListener("click",()=>{try{window.print()}catch(e){toast("Printing isn't available here",false)}});
 
 /* sheet details (top of the form) */
 const HF={elder:"f-elder",helper:"f-helper",att:"f-att",comm:"f-comm"};
