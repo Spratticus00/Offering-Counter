@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offering Count</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Offering Count">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#22407c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Tinos:wght@400;700&family=Kalam&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tidy, trustworthy; a counting-room tool an elder can use without thinking.
+   IDEA: the offering plate's contents sorted on a table: bills, coins and checks, then written onto Bethany's printed sheet.
+   PICTURE: money-like tap tiles (paper bills, round coins) and the faithful 8.5x11 sheet filling in by pen.
+   COLOUR and TYPE: Advent-blue ground, white cards, sage for bills, brass for coins, paraments red for actions; Cinzel caps, Inter controls, Tinos sheet, Kalam pen.
+   LAYOUT: counter then sheet on phones; side by side, counter sticky, on wide screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#22407c,#0c1730);--bg2:light-dark(#1b3567,#081126);--card:light-dark(#ffffff,#162138);--ink:light-dark(#18202f,#e8ecf4);
+--soft:light-dark(#646c7e,#97a1b6);--line:light-dark(#e3e6ec,#2c3854);--tint:light-dark(#f3f5f9,#1e2a44);
+--blue:light-dark(#22407c,#9cb6ff);--red:light-dark(#b3302a,#e2574d);
+--bill:light-dark(#e6efe3,#22382c);--billink:light-dark(#2f5a3a,#a9d8b3);--billedge:light-dark(#b9cfb3,#3f6249);
+--coin:light-dark(#f4ead2,#3a3220);--coinink:light-dark(#7a5a12,#e9cf8b);--coinedge:light-dark(#dcc68f,#6d5a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2)) fixed;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1320px;margin:0 auto;padding:calc(clamp(12px,2.5vw,32px) + env(safe-area-inset-top)) max(2.5vw,10px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(2.5vw,10px,env(safe-area-inset-left));display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.wrap{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}}
+.card{background:var(--card);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.panel{padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+h1{font:600 20px/1.1 Cinzel,serif;letter-spacing:.04em;margin:0}
+.badge{font-size:13px;font-weight:600;border-radius:999px;padding:5px 11px;white-space:nowrap;background:var(--tint);color:var(--soft)}
+.badge.ok{color:var(--blue)}.badge.bad{background:var(--red);color:#fff}
+.lbl{font-size:12px;font-weight:600;color:var(--soft);margin:16px 0 8px;letter-spacing:.02em}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cat{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;border-radius:12px;padding:8px 12px;min-height:58px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;text-align:left}
+.cat span:empty{display:none}
+.cat b{font-size:14px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat span{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat.addc{border-style:dashed;color:var(--blue);align-items:center;font-weight:600;font-size:14px}
+.newc{grid-column:1/-1;display:flex;gap:8px}
+.newc input{flex:1;border:1.5px solid var(--blue);border-radius:12px;padding:0 12px;min-height:48px;font:500 16px Inter;color:var(--ink);background:var(--card)}
+.newc .go{min-height:48px;padding:0 16px;font-size:15px}
+.newc .ghost{min-height:48px}
+.cur .acts{display:flex;gap:4px;margin-top:4px}
+.cur .acts button{border:0;background:transparent;color:var(--blue);font:500 13px Inter;padding:0;min-height:28px;margin-right:12px;cursor:pointer;text-decoration:underline}
+.cur .acts[hidden]{display:none}
+.cat[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:var(--card)}
+.cat[aria-pressed=true] span{color:inherit;opacity:.8}
+.cur{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;padding:14px 16px;background:var(--tint);border-radius:14px}
+.cur small{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.cur .n{font:600 17px/1.2 Inter;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cur .v{font:700 clamp(26px,7vw,32px)/1 Inter;font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+.chkrow{display:flex;gap:8px}
+.money{flex:1;display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.money:focus-within{border-color:var(--blue)}
+.money span{color:var(--soft);font-size:20px}
+.money input{border:0;outline:0;background:transparent;color:var(--ink);font:600 22px Inter;width:100%;min-height:52px;padding:0 6px;font-variant-numeric:tabular-nums}
+.go{border:0;border-radius:12px;background:var(--red);color:#fff;font:600 17px Inter;padding:0 20px;min-height:52px;cursor:pointer}
+.go:active,.tile:active{transform:scale(.96)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:2px;background:var(--tint);border-radius:999px;padding:0 2px 0 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.tag button{border:0;background:transparent;color:var(--soft);font-size:18px;width:32px;height:32px;cursor:pointer;border-radius:50%}
+.grid{display:grid;gap:8px}
+.bills{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bills .tile{padding:0;font-size:clamp(12px,3.4vw,16px);letter-spacing:-.02em;white-space:nowrap;overflow:visible}
+.bills .tile sup{font-size:.62em;vertical-align:.45em;margin-right:1px;font-weight:600}
+.bills .tile::after{inset:3px;border-radius:7px}
+.coins{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tile{position:relative;border:1.5px solid var(--billedge);background:var(--bill);color:var(--billink);font:700 18px Inter;border-radius:10px;min-height:56px;cursor:pointer;transition:transform .08s}
+.tile::after{content:"";position:absolute;inset:5px;border:1px solid var(--billedge);border-radius:6px;pointer-events:none;opacity:.7}
+.coins .tile{--m:#c8ccd2;--hi:#f4f6f8;--lo:#9aa0a8;--tx:#3d434b;border-radius:50%;aspect-ratio:1;min-height:0;padding:0;
+background:radial-gradient(circle at 34% 28%,var(--hi),var(--m) 55%,var(--lo));border-color:var(--lo);color:var(--tx);font-size:14px;box-shadow:inset 0 -2px 3px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.2)}
+.coins .tile::after{inset:4px;border-radius:50%;border:1px dashed var(--lo);opacity:.8}
+.coins .tile[data-d="1"]{--m:#b8733a;--hi:#e7a874;--lo:#7d4521;--tx:#4a2810}
+.coins .tile[data-d="5"]{--m:#b4b7ba;--hi:#e6e8ea;--lo:#80858b;--tx:#33383d}
+.coins .tile[data-d="100"]{--m:#d1ad55;--hi:#f3dc9a;--lo:#937127;--tx:#4f3a0c}
+.cnt{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--blue);color:var(--card);font:700 12px/22px Inter;padding:0 6px;z-index:1}
+.cnt:empty{display:none}
+.minus{display:block;margin:2px auto 0;min-height:24px;border:0;background:transparent;color:var(--soft);font:500 13px Inter;min-height:28px;cursor:pointer;visibility:hidden}
+.minus.on{visibility:visible}
+.cell{display:flex;flex-direction:column}
+.tile.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.08)}}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ghost{border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter;border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
+.ghost.warn{border-color:var(--red);color:var(--red)}
+html{background:var(--bg2)}.money input:focus-visible{outline:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.right{display:grid;gap:10px}
+.hint{color:#cfd8ee;font-size:13px;margin:0}
+/* printed sheet, 850 x 1100 page units, scaled to fit */
+.pbox{position:relative;width:100%;aspect-ratio:850/1100;overflow:hidden;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.paper{position:absolute;left:0;top:0;width:850px;height:1100px;background:#fff;color:#2a2a2a;transform-origin:0 0;font-family:"Century Schoolbook",Tinos,"Times New Roman",serif;color-scheme:light}
+.paper .t{position:absolute;white-space:nowrap;line-height:20px;font-size:15.5px}
+.paper .h{font-family:Copperplate,"Copperplate Gothic Light",Cinzel,serif;font-size:16px;letter-spacing:.06em;color:#3a3a3a;font-variant:small-caps;text-transform:capitalize}
+.paper .h.big1{font-size:19px}
+.paper .b{font-weight:700}
+.paper .ln{position:absolute;height:20px;border-bottom:1px solid #444;font-family:Kalam,cursive;font-size:16px;line-height:22px;color:#1d3a8a;padding-left:5px;white-space:nowrap}
+.paper .tick{position:absolute;width:0;height:15px;border-left:1.3px solid #444}
+.paper .rule{position:absolute;height:0;border-top:1.2px solid #444}
+.paper input{position:absolute;height:22px;border:0;border-bottom:1px solid #444;background:transparent;font-family:Kalam,cursive;font-size:16px;color:#1d3a8a;padding:0 4px}
+.paper input.nm{font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,160%);visibility:hidden;background:#18202f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .25s,visibility .25s;z-index:5;max-width:calc(100vw - 24px);font-size:15px}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast button{border:0;background:transparent;color:#fff;font:600 15px Inter;text-decoration:underline;min-height:40px;padding:0 10px;cursor:pointer}
+@media(max-width:440px){.coins{gap:6px}.coins .tile{font-size:13px}.cats{gap:6px}.cat{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card panel" aria-label="Count money">
+    <div class="top"><h1>Offering Count</h1><span class="badge" id="bal">Nothing counted yet</span></div>
+
+    <div class="lbl">1 · Choose where it goes</div>
+    <div class="cats" id="cats" role="group" aria-label="Category"></div>
+
+    <div class="cur"><div><small>Counting into</small><div class="n" id="curN"></div><div class="acts" id="acts" hidden><button id="ren">Rename</button><button id="del">Remove box</button></div></div><div class="v" id="curV">$0.00</div></div>
+
+    <div class="lbl">2 · Add each check</div>
+    <form class="chkrow" id="chkf" autocomplete="off">
+      <label class="money"><span>$</span><input id="chk" inputmode="decimal" placeholder="0.00" aria-label="Check amount"></label>
+      <button class="go" type="submit">Add</button>
+    </form>
+    <div class="tags" id="chks"></div>
+
+    <div class="lbl">Tap once per bill</div>
+    <div class="grid bills" id="bills"></div>
+
+    <div class="lbl">Tap once per coin</div>
+    <div class="grid coins" id="coins"></div>
+
+    <div class="foot">
+      <button class="ghost" id="sample">Load 11/29/26 sample</button>
+      <button class="ghost warn" id="clear">New count</button>
+    </div>
+  </section>
+
+  <section class="right" aria-label="Balance sheet">
+    <div class="pbox" id="pbox"><div class="paper" id="paper"></div></div>
+    <p class="hint">The sheet fills in as you count. Pinch to zoom on a phone. Your count is saved in this browser.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const CASH=[100,200,500,1000,2000,5000,10000], COIN=[1,5,10,25,50,100];
+const CATS=[["loose","Loose Offering"],["env","Envelopes"],["ssp","Sun. School Plate"],["ssm","Sun. School Mission"],["ben","Benevolence"],["l6",""],["l7",""],["l8",""]];
+const SLOTS=["l6","l7","l8"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=c=>(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=c=>"$"+fmt(c);
+const short=d=>d>=100?"$"+d/100:d+"¢";
+const kind=e=>e.type==="check"?"check "+money(e.amount):e.type==="cash"?"$"+e.amount/100+" bill":short(e.amount)+" coin";
+
+let S={entries:[],names:{l6:"",l7:"",l8:""},head:{},cat:"loose"};
+try{const s=JSON.parse(localStorage.getItem("bethany-count-v2")||"null");if(s&&Array.isArray(s.entries))S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("bethany-count-v2",JSON.stringify(S))}catch(e){}};
+const catName=k=>{const c=CATS.find(x=>x[0]===k);if(!c)return k;if(c[1])return c[1];const n=(S.names[k]||"").trim();return n||"Line "+k.slice(1)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const used=k=>(S.names[k]||"").trim()!==""||S.entries.some(e=>e.cat===k);
+let editing=null; // null, "new", or a slot key being renamed
+const add=(type,amount)=>{S.entries.push({id:uid(),cat:S.cat,type,amount});save();render()};
+
+/* money tiles */
+const tiles=(id,type,list)=>{$(id).innerHTML=list.map(d=>`<div class="cell"><button class="tile" data-t="${type}" data-d="${d}" aria-label="Add one ${esc(short(d))} ${type==="cash"?"bill":"coin"}">${type==="cash"?"<sup>$</sup>"+d/100:short(d)}<span class="cnt" id="c-${type}-${d}"></span></button><button class="minus" id="m-${type}-${d}" data-t="${type}" data-d="${d}" aria-label="Remove one ${esc(short(d))}">− 1</button></div>`).join("")};
+tiles("bills","cash",CASH);tiles("coins","coin",COIN);
+document.querySelectorAll("#bills,#coins").forEach(g=>g.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const t=b.dataset.t,d=+b.dataset.d;
+  if(b.classList.contains("tile")){add(t,d);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+  else{for(let i=S.entries.length-1;i>=0;i--){const x=S.entries[i];if(x.cat===S.cat&&x.type===t&&x.amount===d){remove(i);break}}}
+}));
+$("chkf").addEventListener("submit",e=>{e.preventDefault();
+  const v=$("chk").value.replace(/[$,\s]/g,""),n=Math.round(parseFloat(v)*100);
+  if(!/^\d*\.?\d{0,2}$/.test(v)||!(n>0)||n>99999999){$("chk").select();toast("Enter a check amount like 262 or 40.50",false);return}
+  add("check",n);$("chk").value="";$("chk").focus()});
+$("chks").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=S.entries.findIndex(x=>x.id===b.dataset.id);if(i>=0)remove(i)});
+
+function drawCats(){
+  const keys=CATS.map(c=>c[0]).filter(k=>!SLOTS.includes(k)||(used(k)&&editing!==k));
+  let h=keys.map(k=>{const v=S.entries.filter(e=>e.cat===k).reduce((a,e)=>a+e.amount,0);
+    return `<button class="cat" data-k="${k}" aria-pressed="${S.cat===k}"><b>${esc(catName(k))}</b><span>${v?money(v):""}</span></button>`}).join("");
+  if(editing)h+=`<form class="newc" id="newc"><input id="newn" maxlength="28" placeholder="Name, e.g. Building Fund" value="${editing==="new"?"":esc(S.names[editing]||"")}" aria-label="Box name"><button class="go" type="submit">Save</button><button class="ghost" type="button" id="cancel">Cancel</button></form>`;
+  else if(SLOTS.some(k=>!used(k)))h+=`<button class="cat addc" id="addc">+ Add custom box</button>`;
+  $("cats").innerHTML=h;
+  if(editing){const i=$("newn");i.focus();i.select()}
+}
+$("cats").addEventListener("click",e=>{
+  if(e.target.id==="addc"){editing="new";drawCats();return}
+  if(e.target.id==="cancel"){editing=null;drawCats();return}
+  const b=e.target.closest(".cat");if(!b||!b.dataset.k)return;S.cat=b.dataset.k;save();render()});
+$("cats").addEventListener("submit",e=>{e.preventDefault();
+  const n=$("newn").value.trim();if(!n){$("newn").focus();return}
+  const k=editing==="new"?SLOTS.find(x=>!used(x)):editing;editing=null;if(!k){drawCats();return}
+  S.names[k]=n;const inp=document.querySelector(`.paper input[data-h="${k}"]`);if(inp)inp.value=n;
+  S.cat=k;save();render()});
+$("ren").addEventListener("click",()=>{if(SLOTS.includes(S.cat)){editing=S.cat;drawCats()}});
+$("del").addEventListener("click",()=>{const k=S.cat;if(!SLOTS.includes(k))return;
+  if(S.entries.some(e=>e.cat===k)){toast("Remove its money first, then the box",false);return}
+  S.names[k]="";const inp=document.querySelector(`.paper input[data-h="${k}"]`);if(inp)inp.value="";
+  S.cat="loose";save();render()});
+
+/* the printed sheet, laid out in 850x1100 page units */
+const P=[];
+const T=(x,y,s,c="")=>P.push(`<div class="t ${c}" style="left:${x}px;top:${y-10}px">${s}</div>`);
+const L=(x1,x2,y,id)=>P.push(`<div class="ln" style="left:${x1}px;top:${y-12}px;width:${x2-x1}px"${id?` id="${id}"`:""}></div>`);
+const D=(x,x1,x2,y,id)=>{T(x,y,"$");L(x1,x2,y,id)};
+const NA=(x1,m,x2,y,idn,ida)=>{L(x1,m,y,idn);L(m,x2,y,ida);P.push(`<div class="tick" style="left:${m}px;top:${y-6}px"></div>`)};
+const RULE=(x1,x2,y)=>P.push(`<div class="rule" style="left:${x1}px;top:${y}px;width:${x2-x1}px"></div>`);
+const IN=(x,y,w,key,cls="")=>P.push(`<input class="${cls}" data-h="${key}" style="left:${x}px;top:${y-13}px;width:${w}px" value="${esc((/^l[678]$/.test(key)?S.names[key]:S.head[key])||"")}" aria-label="${key}">`);
+T(58,120,"Balance Sheet","h");
+T(58,145,"Date:","h");IN(126,145,26,"dm");T(153,145,"/","h");IN(160,145,26,"dd");T(187,145,"/","h");IN(194,145,26,"dy");
+T(58,165,"Elder:","h");IN(132,165,225,"elder");T(58,185,"Helper:","h");IN(144,185,213,"helper");
+T(538,108,"Attendance:","h");IN(672,108,86,"att");T(538,146,"Communion:","h");IN(666,146,92,"comm");
+RULE(55,782,214);
+const ys=[247,265,283,301,320,338,356,374];
+CATS.slice(0,8).forEach(([k,n],i)=>{T(85,ys[i],`${i+1}. `+(n||""));if(!n)IN(101,ys[i],150,k,"nm");D(307,316,422,ys[i],"t-"+k)});
+T(100,413,"Total ------------------------&gt;","b");T(108,431,"(Checking Account)");D(307,316,421,413,"t-total");
+T(444,405,"Checking Account Deposit");D(616,624,754,405,"t-chk");
+T(444,423,"Memorial Account Deposit");D(616,624,750,423,"t-mem");
+T(490,459,"Grand Total:","b");D(620,630,754,459,"t-gt");
+RULE(45,785,484);
+T(45,505,"For Deposit","h big1");T(255,518,"Number | Amount");
+T(96,541,"Checks");NA(254,313,370,541,"b-chk-n","b-chk-a");D(584,594,699,531,"b-chk-r");
+T(94,577,"Currency");
+CASH.forEach((d,i)=>{const y=594+i*18;T(d>=10000?142:d>=1000?146:148,y,"$"+(d>=1000?"":"&nbsp;")+fmt(d));NA(250,311,367,y,`b-cash-${d}-n`,`b-cash-${d}-a`)});
+T(196,741,"Total");D(298,309,387,741,"b-cash-t");D(580,591,696,741,"b-cash-r");
+T(86,783,"Coin");
+COIN.forEach((d,i)=>{const y=801+i*18;T(140,y,"$&nbsp;"+fmt(d));NA(243,304,361,y,`b-coin-${d}-n`,`b-coin-${d}-a`)});
+T(190,925,"Total");D(292,304,384,925,"b-coin-t");D(580,590,695,925,"b-coin-r");
+T(433,958,"Grand Total --------&gt;","b");D(578,589,694,958,"b-gt");
+$("paper").innerHTML=P.join("");
+$("paper").addEventListener("input",e=>{const k=e.target.dataset.h;if(!k)return;
+  if(/^l[678]$/.test(k)){S.names[k]=e.target.value;if(!used(S.cat)&&SLOTS.includes(S.cat))S.cat="loose";render()}else S.head[k]=e.target.value;save()});
+const fit=()=>{$("paper").style.transform=`scale(${$("pbox").clientWidth/850})`};
+const ro=new ResizeObserver(fit);ro.observe($("pbox"));
+
+/* render */
+const put=(id,v,isN)=>{$(id).textContent=v?(isN?String(v):fmt(v)):""};
+function render(){
+  const E=S.entries,sum=f=>E.filter(f).reduce((a,e)=>a+e.amount,0);
+  let checking=0;
+  CATS.slice(0,8).forEach(([k])=>{const v=sum(e=>e.cat===k);checking+=v;put("t-"+k,v)});
+  const mem=sum(e=>e.cat==="mem");
+  put("t-total",checking);put("t-chk",mem?checking:0);put("t-mem",mem);put("t-gt",checking+mem);
+  const chk=E.filter(e=>e.type==="check"),chkA=chk.reduce((a,e)=>a+e.amount,0);
+  put("b-chk-n",chk.length,1);put("b-chk-a",chkA);put("b-chk-r",chkA);
+  const tot={cash:0,coin:0};
+  [["cash",CASH],["coin",COIN]].forEach(([t,list])=>list.forEach(d=>{
+    const n=E.filter(e=>e.type===t&&e.amount===d).length;tot[t]+=n*d;put(`b-${t}-${d}-n`,n,1);put(`b-${t}-${d}-a`,n*d);
+    const here=E.filter(e=>e.cat===S.cat&&e.type===t&&e.amount===d).length;
+    $(`c-${t}-${d}`).textContent=here?"×"+here:"";$(`m-${t}-${d}`).classList.toggle("on",here>0)}));
+  ["cash","coin"].forEach(t=>{put(`b-${t}-t`,tot[t]);put(`b-${t}-r`,tot[t])});
+  const topG=checking+mem,botG=chkA+tot.cash+tot.coin;put("b-gt",botG);
+  const b=$("bal");
+  if(!E.length){b.className="badge";b.textContent="Nothing counted yet"}
+  else if(topG===botG){b.className="badge ok";b.textContent="✓ Balanced · "+money(topG)}
+  else{b.className="badge bad";b.textContent="Off by "+money(Math.abs(topG-botG))}
+  if(!CATS.some(c=>c[0]===S.cat)||(SLOTS.includes(S.cat)&&!used(S.cat)))S.cat="loose";
+  drawCats();$("acts").hidden=!SLOTS.includes(S.cat);
+  $("curN").textContent=catName(S.cat);$("curV").textContent=money(sum(e=>e.cat===S.cat));
+  $("chks").innerHTML=E.filter(e=>e.cat===S.cat&&e.type==="check").map(e=>`<span class="tag">${money(e.amount)}<button data-id="${esc(e.id)}" aria-label="Remove check ${money(e.amount)}">×</button></span>`).join("");
+}
+let last=null,tt;
+function toast(m,undo=true){$("tmsg").textContent=m;$("undo").hidden=!undo;$("toast").classList.add("show");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("show"),undo?5000:2500)}
+function remove(i){last={i,e:S.entries.splice(i,1)[0]};save();render();toast("Removed "+kind(last.e))}
+$("undo").addEventListener("click",()=>{if(last){if(last.all)S.entries=last.all;else S.entries.splice(last.i,0,last.e);last=null;save();render()}$("toast").classList.remove("show")});
+let armed=0;
+$("clear").addEventListener("click",()=>{
+  if(!S.entries.length)return;
+  if(!armed){armed=setTimeout(()=>{armed=0;$("clear").textContent="New count"},3000);$("clear").textContent="Tap again to clear";return}
+  clearTimeout(armed);armed=0;$("clear").textContent="New count";
+  last={all:S.entries};S.entries=[];save();render();toast("Sheet cleared");
+});
+$("sample").addEventListener("click",()=>{
+  let n=0;const e=(cat,type,d)=>({id:"s"+(n++),cat,type,amount:d*100});
+  S.entries=[e("loose","cash",5),e("loose","cash",20),e("loose","cash",50),e("loose","check",60),e("loose","check",120),e("loose","check",600),
+    ...[40,40,50,160,200,200,262,500].map(a=>e("env","check",a))];S.cat="loose";save();render();
+});
+render();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
